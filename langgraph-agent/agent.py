@@ -292,7 +292,7 @@ def add_pizza_to_order(
 
     #                     FIX
     ##################################################
-    # out_of_stock: list[str] = []
+    out_of_stock: list[str] = []
     ##################################################
 
     for requested in requested_toppings:
@@ -302,8 +302,8 @@ def add_pizza_to_order(
 
         #                     FIX
         ##################################################
-        # elif ingredient["stock_units"] <= 0:
-        #     out_of_stock.append(requested)
+        elif ingredient["stock_units"] <= 0:
+             out_of_stock.append(requested)
         ##################################################
 
         else:
@@ -320,14 +320,14 @@ def add_pizza_to_order(
     
     #                     FIX
     ##################################################
-    # if out_of_stock:
-    #     return {
-    #         "status": "rejected",
-    #         "reason": "out_of_stock",
-    #         "message": f"We're out of: {', '.join(out_of_stock)}.",
-    #         "out_of_stock_toppings": out_of_stock,
-    #         "available_toppings": [t["name"] for t in db.list_toppings()],
-    #     }
+    if out_of_stock:
+        return {
+            "status": "rejected",
+            "reason": "out_of_stock",
+            "message": f"We're out of: {', '.join(out_of_stock)}.",
+            "out_of_stock_toppings": out_of_stock,
+            "available_toppings": [t["name"] for t in db.list_toppings()],
+        }
     ##################################################
 
     if no_cheese:

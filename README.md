@@ -162,6 +162,33 @@ uv run python eval.py
 `stock_evaluator.py` reads plain dictionaries, so one evaluator scores both harnesses.
 It is a byte-identical copy in each project, as is `database.py`. Keep them that way.
 
+### Portfolio case study: evaluating out-of-stock handling
+
+I used LangSmith evaluation to test the LangGraph pizza agent against the
+`get_ingredient_dataset` dataset. The `ingredient_stock_evaluator` checks whether an
+ordered pizza contains any ingredient whose inventory is at zero.
+
+The evaluation exposed a bug in the agent's order-handling code: it could add an
+out-of-stock topping instead of rejecting the request. The failure was in the
+application logic, not the LLM. After restoring the inventory check, the tool returns
+a structured `out_of_stock` rejection, and the agent explains that the topping is
+unavailable. The post-fix evaluation returned a positive result for the tested
+dataset.
+
+To reproduce the run, set `DATASET_NAME=get_ingredient_dataset` in the root `.env`
+file, then run from `langgraph-agent/`:
+
+```bash
+uv run python eval.py
+```
+
+The LangSmith experiment prefix is `stock-fixed`; it labels the experiment and is
+separate from the dataset name. A sanitized trace export can be added as supporting
+evidence after checking it contains no credentials, personal information, or private
+workspace metadata. This case study documents work in the
+[LangChain course repository](https://github.com/langchain-ai/lca-langsmith-essentials);
+the underlying application is course material.
+
 ## Deployment
 
 Module 3 deploys the LangGraph agent:
